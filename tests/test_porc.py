@@ -148,11 +148,50 @@ def spread_db(x, fs):
     return np.std(db[(f >= 50) & (f <= 15000)])
 
 
-def test_correction_flattens_the_sample_measurement():
+def test_full_range_correction_flattens_the_sample_measurement():
     fs, x = read_impulse_response(str(DATA / "l48.wav"))
-    result = design(x, fs, 6144)
+    result = design(x, fs, 6144, limit=None, max_boost=None)
     assert result.equalizer.size == 6144
     assert spread_db(result.equalized, fs) < 0.5 * spread_db(x, fs)
+
+
+def equalizer_gain(result, fs, low, high):
+    """Equalizer gain (dB, 1/12 octave) from low to high, re its level at 2-8 kHz."""
+    f, db = magnitude_db(result.equalizer, fs, fraction=12)
+    return (db - np.median(db[(f > 2000) & (f < 8000)]))[(f >= low) & (f <= high)]
+
+
+@pytest.mark.parametrize("name", ["l48.wav", "r48.wav"])
+def test_default_correction_stays_in_the_bass_and_limits_boosts(name):
+    fs, x = read_impulse_response(str(DATA / name))
+    result = design(x, fs, 6144)
+    assert np.abs(equalizer_gain(result, fs, 500, 16000)).max() < 0.25
+    bass = equalizer_gain(result, fs, 25, 250)
+    assert bass.max() < 3.5
+    assert bass.min() < -6  # it does cut the room's bass peaks
+    f, before = magnitude_db(x, fs, fraction=3)
+    _, after = magnitude_db(result.equalized, fs, fraction=3)
+    band = (f >= 40) & (f <= 200)
+    assert np.std(after[band]) < 0.6 * np.std(before[band])
+
+
+def test_boost_cap_of_zero_only_cuts():
+    fs, x = read_impulse_response(str(DATA / "l48.wav"))
+    assert equalizer_gain(design(x, fs, 6144, max_boost=0.0), fs, 25, 16000).max() < 0.5
+
+
+def test_several_measurements_are_averaged_in_power():
+    fs, left = read_impulse_response(str(DATA / "l48.wav"))
+    _, right = read_impulse_response(str(DATA / "r48.wav"))
+    both = design([left, right], fs, 6144)
+    f, db = magnitude_db(both.measured, fs, fraction=3)
+    mean = 10 * np.log10((10 ** (magnitude_db(left, fs, fraction=3)[1] / 10)
+                          + 10 ** (magnitude_db(right, fs, fraction=3)[1] / 10)) / 2)
+    band = (f >= 30) & (f <= 15000)
+    assert np.abs(db - mean)[band].max() < 0.5
+    assert not np.allclose(both.equalizer, design(left, fs, 6144).equalizer)
+    with pytest.raises(ValueError, match="one measurement"):
+        design([left, right], fs, 6144, mixed=True)
 
 
 def energy_near_peak(y, fs, ms=2.5):
@@ -184,3 +223,15 @@ def test_command_line_writes_filter_and_plot(tmp_path):
     )
     assert np.fromfile(out, "<f4").size == 6144
     assert png.stat().st_size > 0
+
+
+def test_command_line_takes_several_measurements(tmp_path):
+    out = tmp_path / "eq.bin"
+    done = subprocess.run(
+        [sys.executable, "-m", "porc", "--noplot", "--limit", "300", "--max-boost", "inf",
+         str(DATA / "l48.wav"), str(DATA / "r48.wav"), str(out)],
+        check=True, capture_output=True, text=True,
+    )
+    assert "average of 2 measurements" in done.stdout
+    assert "below 300 Hz, with no cap on boosts" in done.stdout
+    assert np.fromfile(out, "<f4").size == 6144

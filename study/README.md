@@ -114,13 +114,16 @@ porc's parallel filter, with 12 poles per octave from 20 to 300 Hz, follows a
 bass-only correction curve to within 0.3 dB. The method is sound. The
 question is what to ask of it.
 
-## What this suggests for porc
+## What porc does about it
 
-- Correct below about 200 to 300 Hz by default.
-- Cap boosts at a few decibels.
-- Above that limit, correct broadly (a third of an octave or coarser) or not
-  at all.
-- Accept several measurements and average them.
+porc 0.3 follows these findings by default:
+
+- It corrects below 250 Hz. `--limit` moves that frequency, and
+  `--full-range` removes it.
+- It caps boosts at 3 dB. `--max-boost` changes the cap.
+- It accepts several measurements and corrects their average.
+- Above the bass its poles sit about half an octave apart, so a full-range
+  correction is a broad one there.
 
 ## Limits
 
