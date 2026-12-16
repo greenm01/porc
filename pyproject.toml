@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "porc"
+dynamic = ["version"]
+description = "Python Open Room Correction: loudspeaker-room correction filters"
+readme = "README.md"
+license = "BSD-3-Clause"
+license-files = ["LICENSE"]
+authors = [{ name = "Mason A. Green" }]
+requires-python = ">=3.10"
+dependencies = ["numpy>=1.24", "scipy>=1.10", "matplotlib>=3.6"]
+
+[project.optional-dependencies]
+test = ["pytest"]
+
+[project.scripts]
+porc = "porc.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/greenm01/porc"
+
+[tool.setuptools]
+packages = ["porc"]
+
+[tool.setuptools.dynamic]
+version = { attr = "porc.__version__" }

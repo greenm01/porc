@@ -1,112 +1,108 @@
 Python Open Room Correction (PORC)
 ==================================
 
-PORC now includes mixed-phase compensation (see below)!
+PORC designs a loudspeaker-room correction filter from a measured impulse
+response. It models the response with fixed-pole parallel second-order filters,
+a method developed by Dr. Balazs Bank, and fits an equalizer that brings the
+speaker in your room to a target curve. Feed the result to a convolver or a
+DSP box such as miniDSP's OpenDRC.
 
-DSP Loudspeaker-Room correction filter wizard; transfer function modeling and equalization 
-by fixed-pole parallel filters. Algorithm ported to Python by Mason A. Green, based on the work 
-of Dr. Balazs Bank: http://home.mit.bme.hu/~bank/parfilt/
+The method is described in:
 
-More details about Dr. Bank's parallel filter can be found in the papers:
-
-    Balazs Bank, "Perceptually Motivated Audio Equalization Using Fixed-Pole Parallel
-    Second-Order Filters," IEEE Signal Processing Letters, 2008.
-
-http://www.acoustics.hut.fi/go/spl08-parfilt
+    Balazs Bank, "Perceptually Motivated Audio Equalization Using Fixed-Pole
+    Parallel Second-Order Filters," IEEE Signal Processing Letters 15, 2008.
 
     Balazs Bank, "Direct Design of Parallel Second-order Filters for
     Instrument Body Modeling," International Computer Music Conference,
-    Copenhagen, Denmark, Aug. 2007.
+    Copenhagen, 2007.
 
-http://www.acoustics.hut.fi/go/icmc07-parfilt
-    
-Mixed-Phase Compensation references:
+Dr. Bank's own MATLAB code is at http://home.mit.bme.hu/~bank/parfilt/. Versions
+of PORC before 0.2 were ports of that code. PORC 0.2 is a new implementation
+written from the papers.
 
-	Alberto Carini, et al, "Mixed Time-Frequency approach for Multipoint
-	Room Response Equalization," AES 45th International Conference, 2012
-	
-	Defrance & Polak, "Measuring the mixing time in auditoria," Acoustics
-	Paris 2008
-	
-Required Python dependencies:
+Install
+=======
 
-    1) Python 2.7
-    2) Scientific Python: SciPy, Numpy, & Matplotlib
+PORC needs Python 3.10 or later. From a clone of this repository:
 
-The easiest install method on Windows is simply to install the continuum.io Anaconda package.
+    pip install .
+
+This installs the `porc` command along with NumPy, SciPy and Matplotlib.
 
 Measurement
 ===========
 
-One needs to measure the log-frequency impulse response of your speakers with a 
-calibrated Electret Measurement Microphone, e.g. Dayton Audio EMM-6. Software 
-such as Room EQ Wizard (REQ), Holm Impulse, or Arta may be used for this purpose:
-http://www.hometheatershack.com/roomeq/
+Measure the impulse response of each speaker at the listening position with a
+calibrated measurement microphone, such as the Dayton Audio EMM-6, and software
+such as Room EQ Wizard (REW), Holm Impulse or ARTA. Export each speaker's
+response as a mono WAV file.
 
 Usage
 =====
 
-porc.py [-h] [--mixed] [-t FILE] [-n NTAPS] [-o OPFORMAT] input_file output_file
+    porc [-t FILE] [-n NTAPS] [-o FORMAT] [--mixed] [--trim] input.wav output
 
-    python porc.py -t tact30f.txt -n 6144 -o bin l48.wav leq48.bin
+For example:
 
-Use the -h flag for help!
+    porc -t data/tact30f.txt -n 6144 -o bin data/l48.wav leq48.bin
 
-PORC has been tested successfully on both Linux and Windows 7 with Python 2.7. Linux depenency 
-install is fairly straightforward. Windows install packages are available for all dependencies.
+PORC shows the measured, equalizer and equalized responses when it finishes.
+Use `--noplot` to skip the plot, or `--plot-file plot.png` to save it. Run
+`porc -h` for every option.
 
-Target Response
+Target response
 ===============
 
-The default target curve for PORC is flat. Included in the data directory are a number 
-of target curves. Experiment to suit your listening preferences. Use the [-t] flag to load a target
-file.
+Without `-t`, the target is flat, with a 30 Hz high-pass so the equalizer
+doesn't boost below the speaker's range. Change the corner with `--highpass`.
 
-One may also target a flat curve, and then use separate parametric equalization for bass boosting
-and other pschoaccoustic preferences. 
+A target file lists one frequency (Hz) and level (dB) per line. The `data`
+directory holds several, including B&K house curves under `data/target`. A
+curve needn't match the measurement's sample rate: PORC fits it to 0 Hz through
+Nyquist, holding the end levels where the curve stops short.
 
-For further reference, the B&K House Curve is a good place to start. Read "Relevant loudspeaker 
-tests in studios in Hi-Fi dealers' demo rooms in the home etc.," Figure 5:
-http://www.bksv.com/doc/17-197.pdf
+You can also target a flat curve and add bass boost or other preferences with
+separate parametric EQ. For a starting point, see the B&K house curve in
+"Relevant loudspeaker tests in studios in Hi-Fi dealers' demo rooms in the
+home etc.," Figure 5.
 
-Mixed-Phase Compensation
-==============
+Mixed-phase compensation
+========================
 
-To use mixed-phase compensation, one needs to specify the [--mixed] flag. One also needs to modify
-the Room Impulse Response (RIR) to remove leading silence (zeros) before the main impulse. You can
-easily do this with Audacity or REQ.
+`--mixed` adds compensation for the room's excess phase, after:
 
-Example:
+    Alberto Carini et al., "Mixed Time-Frequency approach for Multipoint Room
+    Response Equalization," AES 45th International Conference, 2012.
 
-	python porc.py --mixed -t tact30f.txt -n 6144 -o bin l48.wav leq48.wav
-	
-Have some patience with this method. The convolution takes a few CPU cycles.
+    Defrance & Polack, "Measuring the mixing time in auditoria," Acoustics
+    Paris 2008.
 
-PC Convolution
-==============
+Remove the leading silence before the main impulse first, either with `--trim`
+or in Audacity or REW:
 
-Suggestions:
+    porc --mixed --trim -t data/tact30f.txt -n 6144 -o wav data/l48.wav leq48.wav
 
-Windows (foobar2000 convolver)
-Linux (jconvolver w/ jcgui & Jack)
+Convolution
+===========
 
-You may need to merge left and right channels into a single stereo .wav 
+On a PC, use a convolver such as foobar2000's convolver on Windows, or
+jconvolver with JACK on Linux. Merge left and right filters into one stereo
+file with sox:
 
-    sox -M le148.wav req48.wav equalizer.wav
+    sox -M leq48.wav req48.wav equalizer.wav
 
+For OpenDRC, use `-o bin`, which writes raw 32-bit float samples.
 
-OpenDRC Convolution
-===================
+Development
+===========
 
-Use -o bin flag to set binary 32bit IEEE floating point mono file format output for OpenDRC.
+    pip install -e '.[test]'
+    pytest
 
+License
+=======
 
-TODO
-====
-
-	Implement algo to automatically remove leading silence (zeros) from RIR.
-	Add a GUI Frontend (pretty interactive graphs, drawing target curve, etc...)
-	Update this page with better documentation!
+BSD 3-Clause; see LICENSE.
 
 Contact
 =======
