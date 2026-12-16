@@ -8,22 +8,19 @@ import numpy as np
 MIN_FFT = 2**18
 
 
-def magnitude_db(x, fs, fraction=48, points_per_octave=48, low=10.0):
-    """Power-averaged magnitude of impulse response x in fractional octaves.
+def band_levels_db(x, fs, centres, fraction=3):
+    """Mean power of impulse response x, in dB, around each centre frequency.
 
-    Returns log-spaced centre frequencies and levels in dB. Each level is
-    the mean power over 1/fraction of an octave around its centre: 48 is
-    close to raw, 3 gives the usual third-octave smoothing. A falling
-    half-Hann window tames the tail of x before the FFT.
+    Each level averages the power spectrum over 1/fraction of an octave. A
+    falling half-Hann window tames the tail of x before the FFT.
     """
     x = np.asarray(x, dtype=float)
+    centres = np.asarray(centres, dtype=float)
     nfft = max(MIN_FFT, 1 << int(np.ceil(np.log2(x.size))))
     fade = np.hanning(2 * x.size)[x.size :]
     power = np.abs(np.fft.rfft(x * fade, nfft)) ** 2
     bins = np.arange(power.size) * fs / nfft
 
-    octaves = np.log2(fs / 2.0 / low)
-    centres = low * 2.0 ** (np.arange(int(octaves * points_per_octave)) / points_per_octave)
     half = 2.0 ** (0.5 / fraction)
     lo = np.searchsorted(bins, centres / half)
     hi = np.maximum(np.searchsorted(bins, centres * half), lo + 1)
@@ -31,7 +28,23 @@ def magnitude_db(x, fs, fraction=48, points_per_octave=48, low=10.0):
     lo = np.minimum(lo, hi - 1)
     running = np.concatenate([[0.0], np.cumsum(power)])
     mean = (running[hi] - running[lo]) / (hi - lo)
-    return centres, 10.0 * np.log10(np.maximum(mean, 1e-30))
+    return 10.0 * np.log10(np.maximum(mean, 1e-30))
+
+
+def log_centres(low, high, points_per_octave):
+    """Log-spaced frequencies from low up to, but not including, high."""
+    count = int(np.log2(high / low) * points_per_octave)
+    return low * 2.0 ** (np.arange(count) / points_per_octave)
+
+
+def magnitude_db(x, fs, fraction=48, points_per_octave=48, low=10.0):
+    """Log-spaced centre frequencies and x's levels there, in dB.
+
+    fraction sets the smoothing: 48 is close to raw, 3 gives the usual
+    third-octave smoothing.
+    """
+    centres = log_centres(low, fs / 2.0, points_per_octave)
+    return centres, band_levels_db(x, fs, centres, fraction)
 
 
 def plot(fs, measured, equalizer, equalized, pole_freqs, path=None):

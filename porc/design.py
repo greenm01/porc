@@ -9,7 +9,12 @@ import numpy as np
 
 from .audio import normalize
 from .parallel import ParallelFilter
-from .phase import minimum_phase, mixed_phase_filter, mixing_time
+from .phase import (
+    minimum_phase,
+    minimum_phase_from_magnitude,
+    mixed_phase_filter,
+    mixing_time,
+)
 from .poles import default_frequencies, poles_from_frequencies
 from .target import curve_target, highpass_target
 
@@ -60,3 +65,21 @@ def design(measured, fs, ntaps, curve=None, highpass=30.0, mixed=False):
             result.equalizer = combined
             result.delay = taps / fs
     return result
+
+
+def equalizer_for(freqs, gain_db, fs, pole_freqs, n=32768):
+    """Parallel filter whose magnitude follows a gain curve.
+
+    freqs (Hz, ascending) and gain_db give the wanted gain; it is held flat
+    beyond the curve's ends. The curve is made minimum phase over n samples
+    and the filter is fitted to that. Use this to design an equalizer from a
+    gain you have shaped yourself, such as one limited to the bass or with
+    its boosts capped.
+    """
+    bins = np.abs(np.fft.fftfreq(n, 1.0 / fs))
+    magnitude = 10.0 ** (np.interp(bins, freqs, gain_db) / 20.0)
+    wanted = minimum_phase_from_magnitude(magnitude)
+    impulse = np.zeros(n)
+    impulse[0] = 1.0
+    pole_freqs = np.asarray(pole_freqs, dtype=float)
+    return ParallelFilter.fit(impulse, wanted, poles_from_frequencies(pole_freqs, fs))

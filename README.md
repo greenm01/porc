@@ -82,8 +82,9 @@ spot it can cause audible pre-echo. Listen before you keep it.
 
 The method follows:
 
-    Alberto Carini et al., "Mixed Time-Frequency approach for Multipoint Room
-    Response Equalization," AES 45th International Conference, 2012.
+    A. Primavera, S. Cecchi, F. Piazza and A. Carini, "Mixed Time-Frequency
+    Approach for Multipoint Room Response Equalization," AES 45th
+    International Conference, 2012.
 
     Defrance & Polack, "Measuring the mixing time in auditoria," Acoustics
     Paris 2008.
@@ -103,6 +104,12 @@ file with sox:
     sox -M leq48.wav req48.wav equalizer.wav
 
 For OpenDRC, use `-o bin`, which writes raw 32-bit float samples.
+
+Does it work?
+=============
+
+Below about 200 Hz, yes; above that, mostly not. `study/README.md` tests the
+case against room correction on two sets of measured rooms.
 
 Development
 ===========

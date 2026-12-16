@@ -8,11 +8,17 @@ import scipy.signal as sig
 from scipy.io import wavfile
 
 from porc.audio import read_impulse_response, trim_silence, write_filter
-from porc.design import design
+from porc.decay import decay_time
+from porc.design import design, equalizer_for
 from porc.parallel import ParallelFilter, denominators
-from porc.phase import excess_phase, minimum_phase
+from porc.phase import (
+    excess_group_delay,
+    excess_phase,
+    minimum_phase,
+    minimum_phase_from_magnitude,
+)
 from porc.poles import default_frequencies, poles_from_frequencies
-from porc.response import magnitude_db
+from porc.response import band_levels_db, magnitude_db
 from porc.target import curve_target, load_curve
 
 DATA = Path(__file__).resolve().parent.parent / "data"
@@ -68,6 +74,38 @@ def test_excess_phase_is_all_pass_and_rebuilds_the_signal():
     assert np.allclose(np.abs(np.fft.rfft(ap)), 1.0, atol=1e-6)
     rebuilt = np.fft.irfft(np.fft.rfft(ap) * np.fft.rfft(minimum_phase(np.pad(x, (0, 960)))), 1024)
     assert np.allclose(rebuilt[:64], x, atol=1e-6)
+
+
+def test_minimum_phase_from_magnitude_matches_minimum_phase():
+    x = np.random.default_rng(3).normal(size=512)
+    assert np.allclose(minimum_phase_from_magnitude(np.abs(np.fft.fft(x))), minimum_phase(x))
+
+
+def test_excess_group_delay_is_zero_for_minimum_phase_and_the_delay_for_a_delay():
+    decay = 0.9 ** np.arange(256)
+    freqs, delay = excess_group_delay(decay, FS)
+    band = (freqs > 100) & (freqs < 20000)
+    assert np.allclose(delay[band], 0.0, atol=1e-6)
+    freqs, delayed = excess_group_delay(np.r_[np.zeros(48), decay], FS)
+    band = (freqs > 100) & (freqs < 20000)
+    assert np.allclose(delayed[band], 48 / FS, atol=1e-6)
+
+
+def test_decay_time_measures_a_known_decay():
+    t = np.arange(FS) / FS
+    noise = np.random.default_rng(4).normal(size=FS)
+    x = noise * 10.0 ** (-3.0 * t / 0.5)  # 60 dB in 0.5 s
+    assert decay_time(x, FS, (200.0, 800.0)) == pytest.approx(0.5, rel=0.1)
+
+
+def test_equalizer_for_follows_a_bass_only_gain_curve():
+    freqs = np.array([20.0, 60.0, 61.0, 90.0, 91.0, 300.0, 20000.0])
+    gain = np.array([0.0, 0.0, -8.0, -8.0, 0.0, 0.0, 0.0])
+    poles = 20.0 * 2.0 ** (np.arange(0, 30) / 6.0)
+    eq = equalizer_for(freqs, gain, FS, poles)
+    centres = np.array([30.0, 74.0, 200.0, 1000.0, 8000.0])
+    got = band_levels_db(eq.impulse_response(32768), FS, centres, fraction=12)
+    assert np.allclose(got, [0.0, -8.0, 0.0, 0.0, 0.0], atol=1.0)
 
 
 def test_curve_target_follows_a_curve_that_stops_short_of_nyquist():
