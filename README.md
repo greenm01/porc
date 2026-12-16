@@ -174,8 +174,3 @@ License
 =======
 
 BSD 3-Clause; see LICENSE.
-
-Contact
-=======
-
-Complaints, suggestions, and bug fixes: mason dot green at gmail
