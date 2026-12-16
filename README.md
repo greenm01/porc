@@ -27,14 +27,14 @@ PORC needs Python 3.10 or later. From a clone of this repository:
 
     pip install .
 
-This installs the `porc` command along with NumPy, SciPy and Matplotlib.
+This installs the `porc` command along with NumPy, SciPy, and Matplotlib.
 
 Measurement
 ===========
 
 Measure the impulse response of each speaker at the listening position with a
 calibrated measurement microphone, such as the Dayton Audio EMM-6, and software
-such as Room EQ Wizard (REW), Holm Impulse or ARTA. Export each speaker's
+such as Room EQ Wizard (REW), Holm Impulse, or ARTA. Export each speaker's
 response as a mono WAV file.
 
 Usage
@@ -46,7 +46,7 @@ For example:
 
     porc -t data/tact30f.txt -n 6144 -o bin data/l48.wav leq48.bin
 
-PORC shows the measured, equalizer and equalized responses when it finishes.
+PORC plots the measured, equalizer, and equalized responses when it finishes.
 Use `--noplot` to skip the plot, or `--plot-file plot.png` to save it. Run
 `porc -h` for every option.
 
@@ -72,17 +72,18 @@ Mixed-phase compensation
 The equalizer is minimum phase: it fixes the level at each frequency but not
 the timing smear of early reflections. `--mixed` also corrects the early
 response's excess phase, the part a minimum-phase filter can't touch, by
-playing it back reversed in time. On the sample measurements this tightens the
-impulse a good deal.
+playing it back reversed in time. On the sample measurements, this raises the
+share of the impulse's energy within 2.5 ms of its peak from about 40% to 65%.
 
-It has two costs. The filter adds a delay of up to half its length, about 64 ms
-for 6144 taps at 48 kHz; fine for music, but video players must compensate.
-And phase correction is exact only where the microphone stood: away from that
-spot it can cause audible pre-echo. Listen before you keep it.
+It has two costs. First, the filter adds a delay of up to half its length,
+about 64 ms for 6144 taps at 48 kHz. That doesn't matter for music, but a video
+player must compensate for it. Second, phase correction is exact only where the
+microphone stood. Away from that spot, it can cause audible pre-echo, so listen
+before you keep it.
 
 The method follows:
 
-    A. Primavera, S. Cecchi, F. Piazza and A. Carini, "Mixed Time-Frequency
+    A. Primavera, S. Cecchi, F. Piazza, and A. Carini, "Mixed Time-Frequency
     Approach for Multipoint Room Response Equalization," AES 45th
     International Conference, 2012.
 
@@ -108,8 +109,8 @@ For OpenDRC, use `-o bin`, which writes raw 32-bit float samples.
 Does it work?
 =============
 
-Below about 200 Hz, yes; above that, mostly not. `study/README.md` tests the
-case against room correction on two sets of measured rooms.
+Below about 200 Hz, yes. Above that, mostly not. `study/README.md` tests the
+case against room correction on measurements of two rooms.
 
 Development
 ===========
@@ -125,4 +126,4 @@ BSD 3-Clause; see LICENSE.
 Contact
 =======
 
-Complaints, suggestions, bugfixes: mason dot green at gmail
+Complaints, suggestions, and bug fixes: mason dot green at gmail

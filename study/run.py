@@ -231,7 +231,8 @@ def bass():
             parallel_check(lv, seats[0])
 
     say("### Seat-to-seat variation\n")
-    say("Standard deviation of level across interior seats, in 1/12-octave bands (dB).\n")
+    say("The standard deviation of level across the interior seats, in decibels, "
+        "measured in 1/12-octave bands.\n")
     table(["Band (Hz)"] + [f"{a}-{b}" for a, b in octaves],
           [[f"Woofer {s}"] + [f"{v:.1f}" for v in row] for s, row in zip((1, 2), variation)])
 
@@ -239,10 +240,11 @@ def bass():
     before = np.mean([b for _, b in reach_maps], 0)
     hold = holding_distance(gained, edges)
     say("### How far a one-seat correction holds\n")
-    say("Third-octave band, uncorrected deviation at the nearest seats, change in "
-        "deviation at three distances (negative is better), and the distance at "
-        "which the correction stops helping. 1/12-octave correction, mean of "
-        f"{2 * SEATS} seats.\n")
+    say("Each row is a third-octave band. The columns give the deviation at the "
+        "nearest seats before correction, the change in deviation at three "
+        "distances (negative is better), and the distance at which the correction "
+        "stops helping. The correction has 1/12-octave detail, and each figure is "
+        f"the mean of {2 * SEATS} seats.\n")
     pick = [0, 2, 4]  # 0.05-0.2, 0.35-0.5, 0.75-1.0 m
     table(["Band (Hz)", "Uncorrected (dB)"] + [f"{edges[j]:.2f}-{edges[j + 1]:.2f} m" for j in pick]
           + ["Holds to (m)", "Quarter wavelength (m)"],
@@ -258,9 +260,9 @@ def bass():
     plt.close(fig)
 
     say("### Where to stop correcting\n")
-    say("RMS deviation (dB), 25-800 Hz, over seats 0.3-1.0 m from the corrected "
-        "seat, against the frequency the correction stops at. \"Peaks\" counts only "
-        "levels above the target.\n")
+    say("The RMS deviation in decibels, from 25 to 800 Hz, at seats 0.3 to 1.0 m "
+        "from the corrected seat. Each column is a frequency at which the "
+        "correction stops. The \"peaks\" rows count only levels above the target.\n")
     rows = []
     for (name, part), runs in sweep.items():
         mean = np.mean(runs, 0)
@@ -282,23 +284,26 @@ def bass():
     plt.close(fig)
 
     say("### One seat against several\n")
-    say("RMS deviation (dB), 25-800 Hz, over seats within 1 m, correcting below 200 Hz.\n")
+    say("The RMS deviation in decibels, from 25 to 800 Hz, at seats within 1 m of "
+        "the corrected seat. Each correction stops at 200 Hz.\n")
     m = np.mean(multi, 0)
     table(["No correction", "One seat", "Mean of seats within 0.5 m", "Mean of the whole room"],
           [[f"{v:.2f}" for v in m]])
 
     say("### Is the bass minimum phase?\n")
-    say("Zeros outside the unit circle per band, counted as whole turns of excess "
-        "phase, at 60 interior seats per woofer. A minimum-phase response has none.\n")
+    say("The number of zeros outside the unit circle in each band, counted as "
+        "whole turns of excess phase, at 60 interior seats per woofer. A "
+        "minimum-phase response has none.\n")
     table(["Band (Hz)"] + [f"{a}-{b}" for a, b in octaves],
           [[f"Woofer {s}: mean count"] + [f"{v:.1f}" for v in c.mean(0)] for s, c in zip((1, 2), nmp)]
           + [[f"Woofer {s}: seats with none"] + [f"{v:.0%}" for v in (c < 0.5).mean(0)]
              for s, c in zip((1, 2), nmp)])
 
     say("### Does correcting the level shorten the decay?\n")
-    say("Median T20 (s) by third-octave band, and the change in energy arriving "
-        "later than 200 ms relative to the band's total (dB; negative means less "
-        "ringing). Corrections are designed at the seat, below 200 Hz.\n")
+    say("The median T20 in seconds for each third-octave band, and the change in "
+        "the energy that arrives later than 200 ms, relative to the band's total, "
+        "in decibels. Negative means less ringing. Each correction is designed at "
+        "the seat and stops at 200 Hz.\n")
     bands = DECAY_BANDS
     names = list(decays[0])
     rows = []
@@ -406,9 +411,9 @@ def parallel_check(lv, seat):
     got = band_levels_db(eq.impulse_response(65536), FS, centres, fraction=12)
     error = rms(got - np.interp(centres, lv.freqs, gain))
     say("### porc's filter\n")
-    say(f"A {len(poles[poles < 300])}-section parallel filter fitted to one seat's bass-only "
-        f"gain curve (1/12 octave, below 200 Hz, boosts capped at 3 dB) follows it "
-        f"to within {error:.2f} dB RMS from 20 Hz to 1 kHz.\n")
+    say(f"A {len(poles[poles < 300])}-section parallel filter was fitted to one seat's "
+        "bass-only gain curve (1/12-octave detail, below 200 Hz, boosts capped at "
+        f"3 dB). It follows the curve to within {error:.2f} dB RMS from 20 Hz to 1 kHz.\n")
 
 
 # --------------------------------------------------------------------------
@@ -426,8 +431,9 @@ def wide():
     edges = np.array([0.03, 0.07, 0.12, 0.17, 0.25, 0.35, 0.5, 0.75])
 
     say("### How far a one-seat correction holds\n")
-    say("Change in RMS deviation (dB; negative is better) at three distances, "
-        "for a detailed (1/48-octave) and a broad (third-octave) correction.\n")
+    say("The change in RMS deviation in decibels (negative is better) at three "
+        "distances, for a detailed (1/48-octave) correction and a broad "
+        "(third-octave) one.\n")
     fig, axes = plt.subplots(1, 2, figsize=(13, 4.5))
     rows = {}
     for ax, fraction, label in zip(axes, (48, 3), ("detailed, 1/48 octave", "broad, 1/3 octave")):
@@ -486,9 +492,10 @@ def direct_sound(irs, pos, seats):
     x = np.log2(centres)
     say("### What a room-curve correction does to the direct sound\n")
     say("The direct sound is the first 2.5 ms of each response, before the first "
-        "reflection; that limits this test to 2-16 kHz. Unevenness is the RMS "
-        "deviation from the band's mean level, at third-octave resolution, as a "
-        f"mean over {len(seats)} corrected seats. \"Elsewhere\" means points more than 30 cm away.\n")
+        "reflection arrives. That limits this test to 2 to 16 kHz. Unevenness is "
+        "the RMS deviation from the band's mean level, at third-octave resolution, "
+        f"averaged over {len(seats)} corrected seats. \"Elsewhere\" means points more "
+        "than 30 cm away.\n")
     body = [["None", f"{unevenness(s3)[seats].mean():.2f}", f"{unevenness(d3)[seats].mean():.2f}",
              f"{unevenness(d3).mean():.2f}", f"{np.mean([np.polyfit(x, d3[s], 1)[0] for s in seats]):+.2f}"]]
     for fraction in (1, 3, 12):
@@ -513,7 +520,7 @@ def direct_sound(irs, pos, seats):
 
 if __name__ == "__main__":
     say("# Results\n")
-    say("Written by `study/run.py`. See README.md for the reading of these numbers.\n")
+    say("Written by `study/run.py`. README.md explains what the numbers mean.\n")
     bass()
     wide()
     with open(f"{HERE}/results.md", "w") as out:

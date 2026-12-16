@@ -1,16 +1,16 @@
 # Results
 
-Written by `study/run.py`. See README.md for the reading of these numbers.
+Written by `study/run.py`. README.md explains what the numbers mean.
 
 ## Bass: ISOBEL listening room (4.14 x 7.80 x 2.78 m), 10-inch woofer
 
 ### porc's filter
 
-A 47-section parallel filter fitted to one seat's bass-only gain curve (1/12 octave, below 200 Hz, boosts capped at 3 dB) follows it to within 0.30 dB RMS from 20 Hz to 1 kHz.
+A 47-section parallel filter was fitted to one seat's bass-only gain curve (1/12-octave detail, below 200 Hz, boosts capped at 3 dB). It follows the curve to within 0.30 dB RMS from 20 Hz to 1 kHz.
 
 ### Seat-to-seat variation
 
-Standard deviation of level across interior seats, in 1/12-octave bands (dB).
+The standard deviation of level across the interior seats, in decibels, measured in 1/12-octave bands.
 
 | Band (Hz) | 25-50 | 50-100 | 100-200 | 200-400 | 400-800 |
 |---|---|---|---|---|---|
@@ -19,7 +19,7 @@ Standard deviation of level across interior seats, in 1/12-octave bands (dB).
 
 ### How far a one-seat correction holds
 
-Third-octave band, uncorrected deviation at the nearest seats, change in deviation at three distances (negative is better), and the distance at which the correction stops helping. 1/12-octave correction, mean of 48 seats.
+Each row is a third-octave band. The columns give the deviation at the nearest seats before correction, the change in deviation at three distances (negative is better), and the distance at which the correction stops helping. The correction has 1/12-octave detail, and each figure is the mean of 48 seats.
 
 | Band (Hz) | Uncorrected (dB) | 0.05-0.20 m | 0.35-0.50 m | 0.75-1.00 m | Holds to (m) | Quarter wavelength (m) |
 |---|---|---|---|---|---|---|
@@ -41,7 +41,7 @@ Third-octave band, uncorrected deviation at the nearest seats, change in deviati
 
 ### Where to stop correcting
 
-RMS deviation (dB), 25-800 Hz, over seats 0.3-1.0 m from the corrected seat, against the frequency the correction stops at. "Peaks" counts only levels above the target.
+The RMS deviation in decibels, from 25 to 800 Hz, at seats 0.3 to 1.0 m from the corrected seat. Each column is a frequency at which the correction stops. The "peaks" rows count only levels above the target.
 
 | Correction | None | 50 Hz | 80 Hz | 120 Hz | 200 Hz | 300 Hz | 500 Hz | 800 Hz |
 |---|---|---|---|---|---|---|---|---|
@@ -54,7 +54,7 @@ RMS deviation (dB), 25-800 Hz, over seats 0.3-1.0 m from the corrected seat, aga
 
 ### One seat against several
 
-RMS deviation (dB), 25-800 Hz, over seats within 1 m, correcting below 200 Hz.
+The RMS deviation in decibels, from 25 to 800 Hz, at seats within 1 m of the corrected seat. Each correction stops at 200 Hz.
 
 | No correction | One seat | Mean of seats within 0.5 m | Mean of the whole room |
 |---|---|---|---|
@@ -62,7 +62,7 @@ RMS deviation (dB), 25-800 Hz, over seats within 1 m, correcting below 200 Hz.
 
 ### Is the bass minimum phase?
 
-Zeros outside the unit circle per band, counted as whole turns of excess phase, at 60 interior seats per woofer. A minimum-phase response has none.
+The number of zeros outside the unit circle in each band, counted as whole turns of excess phase, at 60 interior seats per woofer. A minimum-phase response has none.
 
 | Band (Hz) | 25-50 | 50-100 | 100-200 | 200-400 | 400-800 |
 |---|---|---|---|---|---|
@@ -73,7 +73,7 @@ Zeros outside the unit circle per band, counted as whole turns of excess phase, 
 
 ### Does correcting the level shorten the decay?
 
-Median T20 (s) by third-octave band, and the change in energy arriving later than 200 ms relative to the band's total (dB; negative means less ringing). Corrections are designed at the seat, below 200 Hz.
+The median T20 in seconds for each third-octave band, and the change in the energy that arrives later than 200 ms, relative to the band's total, in decibels. Negative means less ringing. Each correction is designed at the seat and stops at 200 Hz.
 
 | Band (Hz) | 50 | 62 | 79 | 99 | 125 | 157 |
 |---|---|---|---|---|---|---|
@@ -100,7 +100,7 @@ Median T20 (s) by third-octave band, and the change in energy arriving later tha
 
 ### How far a one-seat correction holds
 
-Change in RMS deviation (dB; negative is better) at three distances, for a detailed (1/48-octave) and a broad (third-octave) correction.
+The change in RMS deviation in decibels (negative is better) at three distances, for a detailed (1/48-octave) correction and a broad (third-octave) one.
 
 | Band (Hz) | Uncorrected (dB) | Detailed, 0.03-0.07 m | Detailed, 0.17-0.25 m | Detailed, 0.50-0.75 m | Broad, 0.03-0.07 m | Broad, 0.17-0.25 m | Broad, 0.50-0.75 m |
 |---|---|---|---|---|---|---|---|
@@ -114,7 +114,7 @@ Change in RMS deviation (dB; negative is better) at three distances, for a detai
 
 ### What a room-curve correction does to the direct sound
 
-The direct sound is the first 2.5 ms of each response, before the first reflection; that limits this test to 2-16 kHz. Unevenness is the RMS deviation from the band's mean level, at third-octave resolution, as a mean over 25 corrected seats. "Elsewhere" means points more than 30 cm away.
+The direct sound is the first 2.5 ms of each response, before the first reflection arrives. That limits this test to 2 to 16 kHz. Unevenness is the RMS deviation from the band's mean level, at third-octave resolution, averaged over 25 corrected seats. "Elsewhere" means points more than 30 cm away.
 
 | Correction | Room curve at the seat (dB) | Direct sound at the seat (dB) | Direct sound elsewhere (dB) | Direct-sound tilt (dB/octave) |
 |---|---|---|---|---|
