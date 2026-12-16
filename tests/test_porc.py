@@ -10,7 +10,7 @@ from scipy.io import wavfile
 from porc.audio import read_impulse_response, trim_silence, write_filter
 from porc.design import design
 from porc.parallel import ParallelFilter, denominators
-from porc.phase import minimum_phase
+from porc.phase import excess_phase, minimum_phase
 from porc.poles import default_frequencies, poles_from_frequencies
 from porc.response import magnitude_db
 from porc.target import curve_target, load_curve
@@ -62,6 +62,14 @@ def test_minimum_phase_keeps_magnitude_and_flips_zeros_inside():
     assert np.allclose(np.abs(np.fft.fft(minimum_phase(x))), np.abs(np.fft.fft(x)), rtol=1e-6)
 
 
+def test_excess_phase_is_all_pass_and_rebuilds_the_signal():
+    x = np.r_[0.3, 1.0, -0.4, 0.2, np.zeros(60)]
+    ap = excess_phase(x, 1024)
+    assert np.allclose(np.abs(np.fft.rfft(ap)), 1.0, atol=1e-6)
+    rebuilt = np.fft.irfft(np.fft.rfft(ap) * np.fft.rfft(minimum_phase(np.pad(x, (0, 960)))), 1024)
+    assert np.allclose(rebuilt[:64], x, atol=1e-6)
+
+
 def test_curve_target_follows_a_curve_that_stops_short_of_nyquist():
     freqs, levels = np.array([20.0, 1000.0, 10000.0]), np.array([6.0, 0.0, -6.0])
     f, db = magnitude_db(curve_target(freqs, levels, 32768, FS), FS, fraction=3)
@@ -107,6 +115,21 @@ def test_correction_flattens_the_sample_measurement():
     result = design(x, fs, 6144)
     assert result.equalizer.size == 6144
     assert spread_db(result.equalized, fs) < 0.5 * spread_db(x, fs)
+
+
+def energy_near_peak(y, fs, ms=2.5):
+    peak, w = np.argmax(np.abs(y)), int(ms * 1e-3 * fs)
+    return np.sum(y[max(peak - w, 0) : peak + w] ** 2) / np.sum(y**2)
+
+
+@pytest.mark.parametrize("name", ["l48.wav", "r48.wav"])
+def test_mixed_phase_tightens_the_impulse(name):
+    fs, x = read_impulse_response(str(DATA / name))
+    plain, mixed = design(x, fs, 6144), design(x, fs, 6144, mixed=True)
+    assert mixed.delay > 0
+    before = energy_near_peak(sig.fftconvolve(x, plain.equalizer), fs)
+    after = energy_near_peak(sig.fftconvolve(x, mixed.equalizer), fs)
+    assert after > before + 0.15
 
 
 def test_equalizer_longer_than_the_measurement(tmp_path):

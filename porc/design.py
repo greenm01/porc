@@ -20,6 +20,7 @@ class Correction:
     equalized: np.ndarray  # the measurement played through the equalizer
     pole_freqs: np.ndarray
     mixing_time: float | None = None  # seconds; set only with mixed phase
+    delay: float = 0.0  # seconds of latency the phase correction adds
 
 
 def design(measured, fs, ntaps, curve=None, highpass=30.0, mixed=False):
@@ -49,8 +50,13 @@ def design(measured, fs, ntaps, curve=None, highpass=30.0, mixed=False):
     if mixed:
         prototype = normalize(equalized)
         result.mixing_time = mixing_time(prototype, fs)
-        taps = int(result.mixing_time * fs)
+        # Past half the filter, the delay crowds out the equalizer.
+        taps = min(int(result.mixing_time * fs), ntaps // 2)
         if taps > 0:
             correction = mixed_phase_filter(prototype, taps)
-            result.equalizer = fade * np.convolve(equalizer, correction)[:ntaps]
+            combined = np.convolve(equalizer, correction)[:ntaps]
+            tail = ntaps // 4
+            combined[-tail:] *= np.hanning(2 * tail)[tail:]
+            result.equalizer = combined
+            result.delay = taps / fs
     return result

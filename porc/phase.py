@@ -41,12 +41,24 @@ def mixing_time(response, fs, frame=0.024):
     return 0.0
 
 
-def mixed_phase_filter(prototype, taps):
-    """Excess-phase correction from the first taps of the equalized response.
+def excess_phase(h, nfft):
+    """The all-pass part of h: h divided by its minimum-phase version.
 
-    After A. Carini et al., "Mixed Time-Frequency approach for Multipoint
-    Room Response Equalization," AES 45th Conference, 2012.
+    h is zero-padded to nfft first, which keeps the cepstrum from aliasing.
     """
-    phase = np.unwrap(np.angle(prototype[:taps][::-1]))
-    gain = np.power(10.0, np.cos(phase) / 20.0)
-    return np.fft.ifft(gain).real
+    h = np.pad(np.asarray(h, dtype=float), (0, nfft - len(h)))
+    return np.fft.irfft(np.fft.rfft(h) / np.fft.rfft(minimum_phase(h)), nfft)
+
+
+def mixed_phase_filter(prototype, taps):
+    """Inverse of the excess phase in the first taps of prototype.
+
+    The early response, up to the mixing time, keeps the phase the
+    minimum-phase equalizer can't fix. An all-pass filter's inverse is the
+    same filter reversed in time, so reversing the all-pass part undoes
+    that phase at the cost of a taps-sample delay. After A. Carini et al.,
+    "Mixed Time-Frequency approach for Multipoint Room Response
+    Equalization," AES 45th Conference, 2012.
+    """
+    nfft = 1 << int(np.ceil(np.log2(8 * taps)))
+    return excess_phase(prototype[:taps], nfft)[:taps][::-1]

@@ -69,7 +69,18 @@ home etc.," Figure 5.
 Mixed-phase compensation
 ========================
 
-`--mixed` adds compensation for the room's excess phase, after:
+The equalizer is minimum phase: it fixes the level at each frequency but not
+the timing smear of early reflections. `--mixed` also corrects the early
+response's excess phase, the part a minimum-phase filter can't touch, by
+playing it back reversed in time. On the sample measurements this tightens the
+impulse a good deal.
+
+It has two costs. The filter adds a delay of up to half its length, about 64 ms
+for 6144 taps at 48 kHz; fine for music, but video players must compensate.
+And phase correction is exact only where the microphone stood: away from that
+spot it can cause audible pre-echo. Listen before you keep it.
+
+The method follows:
 
     Alberto Carini et al., "Mixed Time-Frequency approach for Multipoint Room
     Response Equalization," AES 45th International Conference, 2012.

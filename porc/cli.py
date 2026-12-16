@@ -69,7 +69,8 @@ def main(argv=None):
     result = design(measured, fs, args.ntaps, curve, args.highpass, args.mixed)
     if args.mixed:
         if result.mixing_time:
-            print(f"Mixing time {result.mixing_time:.3f} s")
+            print(f"Mixing time {result.mixing_time:.3f} s; "
+                  f"phase correction adds {result.delay * 1000:.0f} ms of delay")
         else:
             print("No mixing time found; skipped mixed-phase compensation")
 
