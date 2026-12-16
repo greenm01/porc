@@ -62,9 +62,19 @@ Use `--noplot` to skip the plot, or `--plot-file plot.png` to save it. Run
 What PORC corrects
 ==================
 
-PORC corrects below 250 Hz and boosts no frequency by more than 3 dB. Both
-defaults come from a study of two measured rooms, in `study/README.md`. It
-found that:
+PORC corrects below 250 Hz and boosts no frequency by more than 3 dB.
+
+Floyd Toole has long argued that equalizing a room from microphone
+measurements helps in the bass and does harm above it:
+
+    F. E. Toole, "Sound Reproduction: The Acoustics and Psychoacoustics of
+    Loudspeakers and Rooms," 3rd ed., Routledge, 2017.
+
+    F. E. Toole, "The Measurement and Calibration of Sound Reproducing
+    Systems," Journal of the Audio Engineering Society 63, no. 7/8, 2015.
+
+A study of two measured rooms, in `study/README.md`, tested the physical side
+of his argument, and PORC's defaults follow from it. The study found that:
 
 - A correction measured at one seat holds for about a quarter wavelength. In
   the bass that covers a sofa. Above about 250 Hz it covers less than 35 cm,

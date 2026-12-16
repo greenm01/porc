@@ -137,6 +137,22 @@ porc 0.3 follows these findings by default:
 - The corrections are ideal gain curves. Real filters do slightly worse.
 - Deviation from a smooth target is a physical measure, not a perceptual one.
 
+## References
+
+The claims tested here come from:
+
+- F. E. Toole, *Sound Reproduction: The Acoustics and Psychoacoustics of
+  Loudspeakers and Rooms*, 3rd ed., Routledge, 2017.
+- F. E. Toole, "The Measurement and Calibration of Sound Reproducing
+  Systems," *Journal of the Audio Engineering Society* 63, no. 7/8, 2015.
+
+The study leaves the perceptual question to others. The best-known blind
+comparison of room correction products is:
+
+- S. E. Olive, J. Jackson, A. Devantier, D. Hunt, and S. Hess, "The
+  Subjective and Objective Evaluation of Room Correction Products," AES 127th
+  Convention, 2009.
+
 ## Reproducing
 
 Fetch the listening-room measurements, about 1 GB, into
